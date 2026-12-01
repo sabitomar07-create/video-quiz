@@ -85,7 +85,7 @@ async function startYoutubeInteraction(apiKey, url, count, questionType) {
       model: "gemini-3.8-flash",
       background: true,
       input: [
-        { type: "video", uri: url, processing: "static" },
+        { type: "video", uri: url, processing: { type: "static" } },
         { type: "text", text: quizPrompt(count, questionType) },
       ],
       generation_config: { temperature: 0.3, max_output_tokens: 16384 },
