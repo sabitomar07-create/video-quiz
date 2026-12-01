@@ -142,7 +142,7 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
       <strong>Choose files or photos</strong>
       <span>or drag them here</span>
     </label>
-    <p class="upload-help">JPG, PNG, WEBP, HEIC, PDF, or TXT · up to 5 files · 15 MB total · TXT up to 250 KB</p>
+    <p class="upload-help">JPG, PNG, WEBP, HEIC, PDF, or TXT · up to 5 files · 3 MB each · 15 MB total · TXT up to 250 KB</p>
     <div id="file-list" class="file-list" aria-live="polite"></div>
     <p id="upload-error" class="upload-error hidden" role="alert"></p>
   </div>
@@ -238,7 +238,7 @@ let blobUploadPromise;
 let quiz, videoUrl, queue, idx, missed, firstTry, total, roundNo, current, order;
 let sourceMode = "youtube";
 let selectedFiles = [];
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;\nconst MAX_SINGLE_FILE_BYTES = 3 * 1024 * 1024;
 const FILE_TYPES = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
@@ -290,7 +290,7 @@ function setFiles(fileList) {
   if (files.length > 5) {
     error.textContent = "You can upload up to 5 files total. Remove a file before adding another.";
     error.classList.remove("hidden");
-  } else if (files.some((file) => !mimeFor(file))) {
+  } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {\n    error.textContent = "Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";\n    error.classList.remove("hidden");\n  } else if (files.some((file) => !mimeFor(file))) {
     error.textContent = "Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
     error.classList.remove("hidden");
   } else if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
@@ -325,15 +325,22 @@ function renderFiles() {
 
 async function uploadFile(file) {
   const mimeType = mimeFor(file);
-  const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-120) || "upload";
-  const pathname = `quiz-uploads/${crypto.randomUUID()}-${safeName}`;
-  const { upload } = await (blobUploadPromise ||= import("https://esm.sh/@vercel/blob@2.4.0/client?bundle"));
-  const blob = await upload(pathname, file, {
-    access: "private",
-    handleUploadUrl: "/api/upload",
-    contentType: mimeType,
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  const response = await fetch("/api/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, mimeType, data: btoa(binary) }),
   });
-  return { name: file.name, mimeType, pathname: blob.pathname, size: file.size };
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.pathname) {
+    throw new Error(result.error || `Could not upload ${file.name}. Please try again.`);
+  }
+  return { name: file.name, mimeType, pathname: result.pathname, size: file.size };
 }
 
 $("youtube-tab").onclick = () => setSourceMode("youtube");
