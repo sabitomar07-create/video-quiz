@@ -131,11 +131,11 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
   </video>
 </div>
 <main>
+<div class="top-actions"><button id="language-toggle" class="ghost language-toggle" type="button" aria-label="Switch to Arabic">العربية</button></div>
 
 <section id="home">
-  <div class="top-actions"><button id="language-toggle" class="ghost language-toggle" type="button">العربية</button></div>
-  <h1 id="hero-title">Watch it. Then <mark>prove</mark> you got it.</h1>
-  <p class="lead">Use a YouTube lesson or upload study material. The AI makes a quiz from it. Wrong answers are explained, and you can't move on until you get the question right.</p>
+    <h1 id="hero-title">Watch it. Then <mark>prove</mark> you got it.</h1>
+  <p class="lead" id="hero-description">Use a YouTube lesson or upload study material. The AI makes a quiz from it. Wrong answers are explained, and you can't move on until you get the question right.</p>
   <div class="source-tabs" role="group" aria-label="Choose quiz source">
     <button id="youtube-tab" class="source-tab" type="button" aria-pressed="true">YouTube link</button>
     <button id="upload-tab" class="source-tab" type="button" aria-pressed="false">Files or photos</button>
@@ -155,15 +155,15 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
     <div id="file-list" class="file-list" aria-live="polite"></div>
     <p id="upload-error" class="upload-error hidden" role="alert"></p>
   </div>
-  <div class="or-divider"><span>Generation speed</span></div>
+  <div class="or-divider" id="speed-label">Generation speed</div>
   <div class="row">
     <select id="speed" aria-label="Generation speed">
       <option value="fast">Fast · quicker generation</option>
       <option value="balanced" selected>Balanced · better quality/speed balance</option>
     </select>
   </div>
-  <p class="upload-help">Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.</p>
-  <div class="or-divider"><span>Question type</span></div>
+  <p class="upload-help" id="speed-help">Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.</p>
+  <div class="or-divider" id="type-label">Question type</div>
   <div class="row">
     <select id="question-type" aria-label="Question type">
       <option value="mixed" selected>Mixed question types</option>
@@ -171,7 +171,7 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
       <option value="true_false">True or false · صح أم خطأ</option>
     </select>
   </div>
-  <div class="or-divider"><span>Quiz size</span></div>
+  <div class="or-divider" id="size-label">Quiz size</div>
   <div class="row">
     <select id="count" aria-label="Number of questions">
       <option value="5">5 questions</option>
@@ -212,7 +212,7 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 
 <section class="seo-content" aria-labelledby="how-it-works">
   <h2 id="how-it-works">Turn a YouTube video into a quiz with AI</h2>
-  <p>Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video. Paste a video link, choose how many questions you want, and let AI prepare a multiple-choice quiz based on the source material.</p>
+  <p id="seo-intro">Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video. Paste a video link, choose how many questions you want, and let AI prepare a multiple-choice quiz based on the source material.</p>
 
   <h3>Study actively instead of just watching</h3>
   <p>Answer each question, read the explanations, and try again when you make a mistake. Questions can include links back to the relevant point in the video, making it easier to revisit the lesson and understand the answer.</p>
@@ -324,7 +324,8 @@ function stopProcessingTracker() {
   $("processing-panel").classList.add("hidden");
 }
 let selectedFiles = [];
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;\nconst MAX_SINGLE_FILE_BYTES = 3 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_SINGLE_FILE_BYTES = 3 * 1024 * 1024;
 const FILE_TYPES = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
@@ -376,7 +377,10 @@ function setFiles(fileList) {
   if (files.length > 5) {
     error.textContent = "You can upload up to 5 files total. Remove a file before adding another.";
     error.classList.remove("hidden");
-  } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {\n    error.textContent = "Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";\n    error.classList.remove("hidden");\n  } else if (files.some((file) => !mimeFor(file))) {
+  } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {
+    error.textContent = "Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";
+    error.classList.remove("hidden");
+  } else if (files.some((file) => !mimeFor(file))) {
     error.textContent = "Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
     error.classList.remove("hidden");
   } else if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
