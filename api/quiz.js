@@ -62,9 +62,8 @@ async function requestQuiz({ apiKey, model, parts }) {
 
 function questionStyleInstruction(questionType) {
   const styles = {
-    mixed: "Mix standard multiple choice, complete-the-verse or complete-the-sentence, and true/false questions. Never ask what verse or line comes next, and never ask the learner to arrange or order verses, lines, events, or steps. Do not force Quran-specific questions on non-Quran material.",
+    mixed: "Mix standard multiple-choice and true/false questions. Never ask what verse or line comes next, and never ask the learner to arrange or order verses, lines, events, or steps. Do not force Quran-specific questions on non-Quran material.",
     multiple_choice: "Use standard questions asking the learner to choose the correct answer.",
-    complete_verse: "Use completion questions. For Quran material, quote the beginning of an actual verse or a phrase from it and ask the learner to complete the missing ending from the source. Do not alter Quran wording or invent missing text. For non-Quran material, ask the learner to complete an exact sentence or key phrase from the source.",
     true_false: "Create clear true/false statements based strictly on the source. Provide exactly two options: True and False (or their equivalents in the source language), with explanations for both."
   };
   return styles[questionType] || styles.mixed;
@@ -160,7 +159,7 @@ export default async function handler(req, res) {
   const url = typeof submittedUrl === "string" ? submittedUrl.trim() : "";
   const files = Array.isArray(submittedFiles) ? submittedFiles : [];
   const count = Number(requestedCount);
-  const questionType = ["mixed", "multiple_choice", "complete_verse", "true_false"].includes(requestedQuestionType) ? requestedQuestionType : "mixed";
+  const questionType = ["mixed", "multiple_choice", "true_false"].includes(requestedQuestionType) ? requestedQuestionType : "mixed";
   const speed = requestedSpeed === "fast" ? "fast" : "balanced";
   if (url && files.length) return send(res, 400, { error: "Choose a YouTube link or uploaded files, not both." });
   if (url && !isYoutubeUrl(url)) return send(res, 400, { error: "Enter a valid YouTube video link." });
