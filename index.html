@@ -66,6 +66,7 @@ input[type=url]{flex:1 1 280px;min-width:0}
 button{font-weight:700;font-size:1rem;padding:14px 22px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.ghost{background:transparent;color:var(--ink)}
+.top-actions{display:flex;justify-content:flex-end;margin-bottom:12px}.language-toggle{padding:8px 14px;border-radius:999px;font-size:.9rem}
 .source-tabs{display:flex;gap:8px;margin:0 0 12px}
 button.source-tab{padding:9px 14px;background:var(--card);color:var(--muted);border:1px solid var(--line);font-size:.95rem}
 button.source-tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -132,7 +133,8 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 <main>
 
 <section id="home">
-  <h1>Watch it. Then <mark>prove</mark> you got it.</h1>
+  <div class="top-actions"><button id="language-toggle" class="ghost language-toggle" type="button">العربية</button></div>
+  <h1 id="hero-title">Watch it. Then <mark>prove</mark> you got it.</h1>
   <p class="lead">Use a YouTube lesson or upload study material. The AI makes a quiz from it. Wrong answers are explained, and you can't move on until you get the question right.</p>
   <div class="source-tabs" role="group" aria-label="Choose quiz source">
     <button id="youtube-tab" class="source-tab" type="button" aria-pressed="true">YouTube link</button>
@@ -166,7 +168,6 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
     <select id="question-type" aria-label="Question type">
       <option value="mixed" selected>Mixed question types</option>
       <option value="multiple_choice">Choose the correct answer</option>
-      <option value="complete_verse">Complete the verse · أكمل الآية</option>
       <option value="true_false">True or false · صح أم خطأ</option>
     </select>
   </div>
@@ -187,7 +188,7 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
       <i id="processing-progress"></i>
     </div>
     <div class="processing-stats"><span>Elapsed: <strong id="processing-elapsed">0:00</strong></span><span id="processing-remaining">Estimated: 1–3 min</span></div>
-    <p class="processing-note">This is an estimate, not a live measurement of Gemini's internal progress. Longer videos can take more time.</p>
+    <p class="processing-note" id="processing-note">This is an estimate, not a live measurement of Gemini's internal progress. Longer videos can take more time.</p>
   </div>
 </section>
 
@@ -257,6 +258,27 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
+
+const translations={
+en:{button:"العربية",title:'Watch it. Then <mark>prove</mark> you got it.',description:"Use a YouTube lesson or upload study material. The AI makes a quiz from it.",youtube:"YouTube link",files:"Files or photos",choose:"Choose files or photos",drag:"or drag them here",speedTitle:"Generation speed",fast:"Fast · quicker generation",balanced:"Balanced · better quality/speed balance",typeTitle:"Question type",mixed:"Mixed question types",multiple:"Choose the correct answer",tf:"True or false",sizeTitle:"Quiz size",make:"Make quiz",note:"This is an estimate, not a live measurement of Gemini's internal progress. Longer videos can take more time.",preparing:translations[currentLanguage].preparing,studying:translations[currentLanguage].studying,finishing:translations[currentLanguage].finishing,still:translations[currentLanguage].still,checking:"Checking the full lesson...",watching:"Watching the video...",reading:"Reading your files...",round:"Round 1",review:"Review round: the ones you missed",next:"Next question",finish:"Finish",correct:"Correct.",wrong:"Not quite.",retry:"Try again.",perfect:"Perfect on the first try. You understood this video.",allRight:"You got every question right in the end.",another:"Quiz another video",seo:"Turn a YouTube video into a quiz with AI"},
+ar:{button:"English",title:'شاهد الفيديو، ثم <mark>اختبر فهمك</mark>.',description:"أضف رابط فيديو من يوتيوب أو ارفع موادك الدراسية لإنشاء اختبار تفاعلي مع شرح الإجابات.",youtube:"رابط يوتيوب",files:"ملفات أو صور",choose:"اختر ملفات أو صورًا",drag:"أو اسحبها إلى هنا",speedTitle:"سرعة إنشاء الاختبار",fast:"سريع · إنشاء أسرع",balanced:"متوازن · توازن أفضل بين السرعة والجودة",typeTitle:"نوع الأسئلة",mixed:"أنواع أسئلة متنوعة",multiple:"اختر الإجابة الصحيحة",tf:"صح أم خطأ",sizeTitle:"عدد الأسئلة",make:"أنشئ الاختبار",note:"هذا تقدير للوقت وليس قياسًا مباشرًا لتقدم Gemini. قد تستغرق الفيديوهات الطويلة وقتًا إضافيًا.",preparing:"يجري تجهيز الفيديو...",studying:"يجري تحليل الدرس واستخراج الأفكار الرئيسية...",finishing:"جارٍ إنهاء التحليل وتجهيز الأسئلة...",still:"ما زال التحليل جاريًا — تجاوز الوقت التقديري",checking:"جارٍ مراجعة محتوى الدرس...",watching:"جارٍ تحليل الفيديو...",reading:"جارٍ قراءة الملفات...",round:"الجولة الأولى",review:"جولة المراجعة: الأسئلة التي أخطأت فيها",next:"السؤال التالي",finish:"إنهاء",correct:"إجابة صحيحة.",wrong:"ليست الإجابة الصحيحة.",retry:"حاول مرة أخرى.",perfect:"ممتاز! أجبت عن كل الأسئلة بشكل صحيح من المحاولة الأولى.",allRight:"أجبت عن جميع الأسئلة بشكل صحيح في النهاية.",another:"اختبر فيديو آخر",seo:"حوّل فيديو يوتيوب إلى اختبار بالذكاء الاصطناعي"}
+};
+let currentLanguage="en";
+function setLanguage(lang){
+ currentLanguage=lang;const t=translations[lang],ar=lang==="ar";
+ document.documentElement.lang=lang;document.documentElement.dir=ar?"rtl":"ltr";
+ $("language-toggle").textContent=t.button;$("hero-title").innerHTML=t.title;
+ $("youtube-tab").textContent=t.youtube;$("upload-tab").textContent=t.files;
+ $("dropzone").querySelector("strong").textContent=t.choose;$("dropzone").querySelector("span").textContent=t.drag;
+ document.querySelectorAll(".or-divider")[0].textContent=t.speedTitle;
+ $("speed").options[0].textContent=t.fast;$("speed").options[1].textContent=t.balanced;
+ document.querySelectorAll(".or-divider")[1].textContent=t.typeTitle;
+ $("question-type").options[0].textContent=t.mixed;$("question-type").options[1].textContent=t.multiple;$("question-type").options[2].textContent=t.tf;
+ document.querySelectorAll(".or-divider")[2].textContent=t.sizeTitle;$("go").textContent=t.make;
+ $("processing-note").textContent=t.note;$("again").textContent=t.another;
+ $("how-it-works").textContent=t.seo;document.body.classList.toggle("arabic-ui",ar);
+}
+$("language-toggle").addEventListener("click",()=>setLanguage(currentLanguage==="en"?"ar":"en"));
 let blobUploadPromise;
 let quiz, videoUrl, queue, idx, missed, firstTry, total, roundNo, current, order;
 let sourceMode = "youtube";
@@ -505,7 +527,7 @@ $("go").onclick = async () => {
   } finally {
     stopProcessingTracker();
     $("go").disabled = false;
-    $("go").textContent = "Make quiz";
+    $("go").textContent = translations[currentLanguage].make;
   }
 };
 
@@ -517,7 +539,7 @@ function start() {
 
 function runRound(list, isReview) {
   queue = list; idx = 0; missed = [];
-  $("round").textContent = isReview ? "Review round: the ones you missed" : "Round 1";
+  $("round").textContent = isReview ? translations[currentLanguage].review : translations[currentLanguage].round;
   show("quiz");
   ask();
 }
@@ -561,10 +583,10 @@ function pick(btn, orig) {
     if (current.slipped && !missed.includes(current)) missed.push(current);
     note.className = "note ok";
     note.replaceChildren();
-    const label = document.createElement("b"); label.textContent = "Correct.";
+    const label = document.createElement("b"); label.textContent = translations[currentLanguage].correct;
     note.append(label, document.createTextNode(` ${current.explanations[orig] || ""} `));
     const rewatch = link(current); if (rewatch) note.appendChild(rewatch);
-    $("next").textContent = idx + 1 < queue.length ? "Next question" : "Finish";
+    $("next").textContent = idx + 1 < queue.length ? translations[currentLanguage].next : translations[currentLanguage].finish;
     $("next").classList.remove("hidden");
     $("next").focus();
   } else {
@@ -572,9 +594,9 @@ function pick(btn, orig) {
     btn.classList.add("wrong"); btn.disabled = true;
     note.className = "note";
     note.replaceChildren();
-    const label = document.createElement("b"); label.textContent = "Not quite.";
+    const label = document.createElement("b"); label.textContent = translations[currentLanguage].wrong;
     note.append(label, document.createTextNode(` ${current.explanations[orig] || ""} `));
-    const retry = document.createElement("span"); retry.textContent = "Try again.";
+    const retry = document.createElement("span"); retry.textContent = translations[currentLanguage].retry;
     note.appendChild(retry);
     const rewatch = link(current); if (rewatch) { note.appendChild(document.createElement("br")); note.appendChild(rewatch); }
   }
@@ -597,8 +619,8 @@ function finish() {
   show("done");
   $("score").textContent = `${firstTry}/${total}`;
   $("verdict").textContent = firstTry === total
-    ? "Perfect on the first try. You understood this video."
-    : "You got every question right in the end, including the ones you missed. That is how it sticks.";
+    ? translations[currentLanguage].perfect
+    : translations[currentLanguage].allRight;
   const title = document.createElement("b"); title.textContent = quiz.title || "Study material";
   $("sum").replaceChildren(title, document.createElement("br"), document.createTextNode(quiz.summary || ""));
 }
