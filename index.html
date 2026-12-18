@@ -297,16 +297,17 @@ function updateProcessingTracker() {
   const remaining = Math.max(0, Math.ceil((ESTIMATED_PROCESSING_MS - elapsed) / 1000));
   const progress = Math.min(92, Math.max(4, (elapsed / ESTIMATED_PROCESSING_MS) * 92));
   $("processing-elapsed").textContent = fmt(seconds);
+  $("processing-elapsed").parentElement.firstChild.textContent = currentLanguage === "ar" ? "الوقت المنقضي: " : "Elapsed: ";
   $("processing-progress").style.width = progress + "%";
   $("processing-panel").querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(Math.round(progress)));
   $("processing-remaining").textContent = elapsed < ESTIMATED_PROCESSING_MS
-    ? "Estimated: about " + fmt(remaining) + " left"
-    : "Still processing — longer than estimated";
+    ? (currentLanguage === "ar" ? "الوقت المتبقي تقديريًا: " : "Estimated: about ") + fmt(remaining) + (currentLanguage === "ar" ? "" : " left")
+    : translations[currentLanguage].still;
   $("processing-status").textContent = elapsed < 15000
-    ? "Gemini is preparing your video..."
+    ? translations[currentLanguage].preparing
     : elapsed < 90000
-      ? "Gemini is studying the lesson and its key concepts..."
-      : "Gemini is finishing the analysis and building your questions...";
+      ? translations[currentLanguage].studying
+      : translations[currentLanguage].finishing;
 }
 
 function startProcessingTracker() {
