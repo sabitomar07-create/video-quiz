@@ -214,14 +214,14 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
   <h2 id="how-it-works">Turn a YouTube video into a quiz with AI</h2>
   <p id="seo-intro">Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video. Paste a video link, choose how many questions you want, and let AI prepare a multiple-choice quiz based on the source material.</p>
 
-  <h3>Study actively instead of just watching</h3>
-  <p>Answer each question, read the explanations, and try again when you make a mistake. Questions can include links back to the relevant point in the video, making it easier to revisit the lesson and understand the answer.</p>
+  <h3 id="seo-h3-1">Study actively instead of just watching</h3>
+  <p id="seo-p-1">Answer each question, read the explanations, and try again when you make a mistake. Questions can include links back to the relevant point in the video, making it easier to revisit the lesson and understand the answer.</p>
 
-  <h3>Create quizzes from your study materials</h3>
-  <p>Have notes, a PDF, a text file, or photos of study material? You can upload supported files and use them as the source for a quiz. Video Quiz is designed for students, independent learners, and anyone who wants to turn learning material into active practice.</p>
+  <h3 id="seo-h3-2">Create quizzes from your study materials</h3>
+  <p id="seo-p-2">Have notes, a PDF, a text file, or photos of study material? You can upload supported files and use them as the source for a quiz. Video Quiz is designed for students, independent learners, and anyone who wants to turn learning material into active practice.</p>
 
-  <h3>How to make a quiz from a YouTube video</h3>
-  <p>Copy the YouTube video URL, paste it into the box above, select 5, 8, 12, or 25 questions, and choose <strong>Make quiz</strong>. Work through the questions and review any mistakes before finishing.</p>
+  <h3 id="seo-h3-3">How to make a quiz from a YouTube video</h3>
+  <p id="seo-p-3">Copy the YouTube video URL, paste it into the box above, select 5, 8, 12, or 25 questions, and choose <strong>Make quiz</strong>. Work through the questions and review any mistakes before finishing.</p>
 
   <div class="seo-links" aria-label="Explore Video Quiz guides">
     <a href="/youtube-video-to-quiz/">YouTube video to quiz</a>
@@ -232,23 +232,23 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
   <div class="seo-faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Frequently asked questions</h2>
     <details>
-      <summary>How do I turn a YouTube video into a quiz?</summary>
+      <summary id="faq-s-1">How do I turn a YouTube video into a quiz?</summary>
       <p>Paste the YouTube link into Video Quiz, select the number of questions, and press Make quiz. The AI analyzes the video and creates multiple-choice questions for you to answer.</p>
     </details>
     <details>
-      <summary>Can Video Quiz make questions from long videos?</summary>
+      <summary id="faq-s-2">Can Video Quiz make questions from long videos?</summary>
       <p>Video Quiz supports background processing for YouTube video analysis, which helps it handle lessons that take longer to analyze. Processing time and availability can depend on the video and the AI service.</p>
     </details>
     <details>
-      <summary>Can I create a quiz from a PDF or photos?</summary>
+      <summary id="faq-s-3">Can I create a quiz from a PDF or photos?</summary>
       <p>Yes. Choose Files or photos and upload supported PDF, TXT, JPG, PNG, WEBP, or HEIC study materials within the upload limits shown on the page.</p>
     </details>
     <details>
-      <summary>Does Video Quiz explain wrong answers?</summary>
+      <summary id="faq-s-4">Does Video Quiz explain wrong answers?</summary>
       <p>Yes. When you choose an incorrect option, Video Quiz displays an explanation and lets you try again. Missed questions return in a review round.</p>
     </details>
     <details>
-      <summary>Can I use Video Quiz for studying?</summary>
+      <summary id="faq-s-5">Can I use Video Quiz for studying?</summary>
       <p>Yes. You can use it to practice after watching educational videos, reviewing lectures, or studying from supported documents and images.</p>
     </details>
   </div>
@@ -281,7 +281,17 @@ function setLanguage(lang){
  $("processing-note").textContent=t.note;$("again").textContent=t.another;$("seo-intro").textContent=ar?"يساعدك Video Quiz على اختبار فهمك للدروس والمحاضرات وفيديوهات يوتيوب. أضف رابط الفيديو واختر عدد الأسئلة لإنشاء اختبار من محتواه.":"Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video.";
  $("processing-remaining").textContent=ar?"الوقت المتبقي تقديريًا: 3:00":"Estimated: about 3:00 left";
  $("processing-elapsed").parentElement.firstChild.textContent=ar?"الوقت المنقضي: ":"Elapsed: ";
- $("how-it-works").textContent=ar?"حوّل فيديو يوتيوب إلى اختبار باستخدام الذكاء الاصطناعي":"Turn a YouTube video into a quiz with AI";document.body.classList.toggle("arabic-ui",ar);
+ $("how-it-works").textContent=ar?"حوّل فيديو يوتيوب إلى اختبار باستخدام الذكاء الاصطناعي":"Turn a YouTube video into a quiz with AI";
+ $("seo-h3-1").textContent=ar?"تعلّم بفاعلية بدلًا من المشاهدة فقط":"Study actively instead of just watching";
+ $("seo-p-1").textContent=ar?"أجب عن كل سؤال، واقرأ التفسيرات، وحاول مرة أخرى عند الخطأ. وقد تتضمن الأسئلة روابط تعيدك إلى موضع الشرح في الفيديو.":"Answer each question, read the explanations, and try again when you make a mistake. Questions can link back to the relevant point in the video.";
+ $("seo-h3-2").textContent=ar?"أنشئ اختبارات من موادك الدراسية":"Create quizzes from your study materials";
+ $("seo-p-2").textContent=ar?"ارفع ملفات PDF أو النصوص أو الصور المدعومة واستخدمها لإنشاء اختبار تفاعلي.":"Upload supported PDF, text, or image files and use them as the source for a quiz.";
+ $("seo-h3-3").textContent=ar?"كيفية إنشاء اختبار من فيديو يوتيوب":"How to make a quiz from a YouTube video";
+ $("seo-p-3").textContent=ar?"الصق رابط يوتيوب، واختر 5 أو 8 أو 12 أو 25 سؤالًا، ثم اضغط على «أنشئ الاختبار».":"Paste the YouTube URL, choose 5, 8, 12, or 25 questions, then press Make quiz.";
+ const faqAr=[["كيف أحوّل فيديو يوتيوب إلى اختبار؟","هل يمكن إنشاء اختبار من فيديو طويل؟","هل يمكن إنشاء اختبار من PDF أو الصور؟","هل يشرح Video Quiz الإجابات الخاطئة؟","هل يمكن استخدام Video Quiz للمذاكرة؟"],["الصق رابط يوتيوب واختر عدد الأسئلة ثم اضغط على «أنشئ الاختبار».","نعم، تساعد المعالجة في الخلفية على تحليل الدروس الطويلة.","نعم، يمكنك رفع ملفات PDF وTXT وJPG وPNG وWEBP وHEIC المدعومة.","نعم، يعرض الاختبار شرحًا للإجابات الخاطئة ويتيح لك المحاولة مرة أخرى.","نعم، استخدمه للتدريب بعد مشاهدة الدروس والمحاضرات ومراجعة المواد الدراسية."]];
+ const faqEn=[["How do I turn a YouTube video into a quiz?","Can Video Quiz make questions from long videos?","Can I create a quiz from a PDF or photos?","Does Video Quiz explain wrong answers?","Can I use Video Quiz for studying?"],["Paste the YouTube link, choose the number of questions, and press Make quiz.","Yes. Background processing helps analyze longer YouTube lessons.","Yes. Upload supported PDF, TXT, JPG, PNG, WEBP, or HEIC files.","Yes. Incorrect answers include explanations and let you try again.","Yes. Use it to practice after lessons, lectures, or study materials."]];
+ for(let i=0;i<5;i++){document.getElementById("faq-s-"+(i+1)).textContent=(ar?faqAr[0]:faqEn[0])[i];document.getElementById("faq-s-"+(i+1)).nextElementSibling.textContent=(ar?faqAr[1]:faqEn[1])[i];}
+ document.body.classList.toggle("arabic-ui",ar);
 }
 $("language-toggle").addEventListener("click",()=>setLanguage(currentLanguage==="en"?"ar":"en"));
 let blobUploadPromise;
