@@ -375,16 +375,16 @@ function setFiles(fileList) {
   }
 
   if (files.length > 5) {
-    error.textContent = "You can upload up to 5 files total. Remove a file before adding another.";
+    error.textContent = currentLanguage==="ar"?"يمكنك رفع 5 ملفات كحد أقصى. احذف ملفًا قبل إضافة آخر.":"You can upload up to 5 files total. Remove a file before adding another.";
     error.classList.remove("hidden");
   } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {
-    error.textContent = "Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";
+    error.textContent = currentLanguage==="ar"?"يجب ألا يتجاوز حجم الملف الواحد 3 ميجابايت. الحد الأقصى 5 ملفات و15 ميجابايت إجمالًا.":"Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";
     error.classList.remove("hidden");
   } else if (files.some((file) => !mimeFor(file))) {
-    error.textContent = "Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
+    error.textContent = currentLanguage==="ar"?"استخدم ملفات JPG أو PNG أو WEBP أو HEIC أو PDF أو TXT.":"Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
     error.classList.remove("hidden");
   } else if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
-    error.textContent = "These files are over the 15 MB total limit. Choose smaller files.";
+    error.textContent = currentLanguage==="ar"?"يتجاوز حجم الملفات الإجمالي 15 ميجابايت. اختر ملفات أصغر.":"These files are over the 15 MB total limit. Choose smaller files.";
     error.classList.remove("hidden");
   } else {
     selectedFiles = files;
@@ -407,7 +407,7 @@ function renderFiles() {
     const clear = document.createElement("button");
     clear.type = "button";
     clear.className = "ghost file-clear";
-    clear.textContent = "Clear files";
+    clear.textContent = currentLanguage==="ar"?"مسح الملفات":"Clear files";
     clear.onclick = () => { selectedFiles = []; $("files").value = ""; renderFiles(); };
     list.appendChild(clear);
   }
@@ -453,20 +453,18 @@ $("go").onclick = async () => {
   $("err").classList.add("hidden");
   $("upload-error").classList.add("hidden");
   if (sourceMode === "youtube" && !url) {
-    $("err").textContent = "Paste a YouTube link first.";
+    $("err").textContent = currentLanguage==="ar"?"أضف رابط يوتيوب أولًا.":"Paste a YouTube link first.";
     $("err").classList.remove("hidden");
     return;
   }
   if (sourceMode === "upload" && !selectedFiles.length) {
-    $("upload-error").textContent = "Choose at least one file or photo first.";
+    $("upload-error").textContent = currentLanguage==="ar"?"اختر ملفًا أو صورة واحدة على الأقل أولًا.":"Choose at least one file or photo first.";
     $("upload-error").classList.remove("hidden");
     return;
   }
   $("go").disabled = true;
   if (sourceMode === "youtube") startProcessingTracker();
-  $("go").innerHTML = sourceMode === "youtube"
-    ? '<span class="spin"></span>Watching the video...'
-    : '<span class="spin"></span>Reading your files...';
+  $("go").innerHTML = '<span class="spin"></span>' + (currentLanguage==="ar"?(sourceMode==="youtube"?"جارٍ تحليل الفيديو...":"جارٍ قراءة الملفات..."):(sourceMode==="youtube"?"Watching the video...":"Reading your files..."));
   const uploadedFiles = [];
   try {
     if (sourceMode === "upload") {
@@ -499,9 +497,7 @@ $("go").onclick = async () => {
       while (Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 4000));
         pollNumber++;
-        $("go").innerHTML = pollNumber % 3 === 0
-          ? '<span class="spin"></span>Checking the full lesson...'
-          : '<span class="spin"></span>Gemini is studying the video...';
+        $("go").innerHTML = '<span class="spin"></span>' + (currentLanguage==="ar"?(pollNumber%3===0?"جارٍ مراجعة الدرس بالكامل...":"يجري تحليل الفيديو..."):(pollNumber%3===0?"Checking the full lesson...":"Gemini is studying the video..."));
         const statusResponse = await fetch(`/api/quiz?id=${encodeURIComponent(interactionId)}&count=${encodeURIComponent(count)}&questionType=${encodeURIComponent(questionType)}`, {
           method: "GET",
           cache: "no-store",
@@ -559,7 +555,7 @@ function ask() {
   order = shuffle(current.options.map((_, i) => i));   // supports 2-option and 4-option question styles
   current.slipped = false;
   $("q").textContent = current.question;
-  $("count-label").textContent = `Question ${idx + 1} of ${queue.length}`;
+  $("count-label").textContent = currentLanguage==="ar"?"السؤال "+(idx+1)+" من "+queue.length:"Question "+(idx+1)+" of "+queue.length;
   $("prog").style.width = (idx / queue.length) * 100 + "%";
   $("note").classList.add("hidden");
   $("next").classList.add("hidden");
@@ -580,7 +576,7 @@ function link(q) {
   anchor.href = target.toString();
   anchor.target = "_blank";
   anchor.rel = "noopener";
-  anchor.textContent = `Rewatch at ${fmt(q.seconds || 0)}`;
+  anchor.textContent = (currentLanguage==="ar"?"أعد المشاهدة عند ":"Rewatch at ")+fmt(q.seconds || 0);
   return anchor;
 }
 
@@ -631,7 +627,7 @@ function finish() {
   $("verdict").textContent = firstTry === total
     ? translations[currentLanguage].perfect
     : translations[currentLanguage].allRight;
-  const title = document.createElement("b"); title.textContent = quiz.title || "Study material";
+  const title = document.createElement("b"); title.textContent = quiz.title || (currentLanguage==="ar"?"المادة الدراسية":"Study material");
   $("sum").replaceChildren(title, document.createElement("br"), document.createTextNode(quiz.summary || ""));
 }
 
