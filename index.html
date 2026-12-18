@@ -66,6 +66,7 @@ input[type=url]{flex:1 1 280px;min-width:0}
 button{font-weight:700;font-size:1rem;padding:14px 22px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.ghost{background:transparent;color:var(--ink)}
+.top-actions{display:flex;justify-content:flex-end;margin-bottom:12px}.language-toggle{padding:8px 14px;border-radius:999px;font-size:.9rem}
 .source-tabs{display:flex;gap:8px;margin:0 0 12px}
 button.source-tab{padding:9px 14px;background:var(--card);color:var(--muted);border:1px solid var(--line);font-size:.95rem}
 button.source-tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -111,6 +112,13 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 .summary{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:10px;margin:0 0 28px}
 .big{font-family:"Bricolage Grotesque",sans-serif;font-size:4rem;font-weight:800;line-height:1}
 .spin{display:inline-block;width:14px;height:14px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.processing-panel{margin:18px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.processing-heading{display:flex;align-items:center;gap:9px;font-family:"Bricolage Grotesque","Cairo",system-ui,sans-serif;font-weight:700}
+.processing-track{height:9px;margin:14px 0 9px;overflow:hidden;border-radius:99px;background:var(--line)}
+.processing-track i{display:block;width:4%;height:100%;border-radius:99px;background:var(--ink);transition:width .8s ease}
+.processing-stats{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-family:"Bricolage Grotesque","Cairo",system-ui,sans-serif;font-size:.88rem}
+.processing-note{margin:8px 0 0;color:var(--muted);font-size:.88rem}
+@media (prefers-reduced-motion:reduce){.processing-track i{transition:none}}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
 @media (prefers-reduced-motion:reduce){.video-backdrop video{display:none}}
@@ -123,10 +131,11 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
   </video>
 </div>
 <main>
+<div class="top-actions"><button id="language-toggle" class="ghost language-toggle" type="button" aria-label="Switch to Arabic">العربية</button></div>
 
 <section id="home">
-  <h1>Watch it. Then <mark>prove</mark> you got it.</h1>
-  <p class="lead">Use a YouTube lesson or upload study material. The AI makes a quiz from it. Wrong answers are explained, and you can't move on until you get the question right.</p>
+    <h1 id="hero-title">Watch it. Then <mark>prove</mark> you got it.</h1>
+  <p class="lead" id="hero-description">Use a YouTube lesson or upload study material. The AI makes a quiz from it. Wrong answers are explained, and you can't move on until you get the question right.</p>
   <div class="source-tabs" role="group" aria-label="Choose quiz source">
     <button id="youtube-tab" class="source-tab" type="button" aria-pressed="true">YouTube link</button>
     <button id="upload-tab" class="source-tab" type="button" aria-pressed="false">Files or photos</button>
@@ -146,16 +155,23 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
     <div id="file-list" class="file-list" aria-live="polite"></div>
     <p id="upload-error" class="upload-error hidden" role="alert"></p>
   </div>
-  <div class="or-divider"><span>Question type</span></div>
+  <div class="or-divider" id="speed-label">Generation speed</div>
+  <div class="row">
+    <select id="speed" aria-label="Generation speed">
+      <option value="fast">Fast · quicker generation</option>
+      <option value="balanced" selected>Balanced · better quality/speed balance</option>
+    </select>
+  </div>
+  <p class="upload-help" id="speed-help">Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.</p>
+  <div class="or-divider" id="type-label">Question type</div>
   <div class="row">
     <select id="question-type" aria-label="Question type">
       <option value="mixed" selected>Mixed question types</option>
       <option value="multiple_choice">Choose the correct answer</option>
-      <option value="complete_verse">Complete the verse · أكمل الآية</option>
       <option value="true_false">True or false · صح أم خطأ</option>
     </select>
   </div>
-  <div class="or-divider"><span>Quiz size</span></div>
+  <div class="or-divider" id="size-label">Quiz size</div>
   <div class="row">
     <select id="count" aria-label="Number of questions">
       <option value="5">5 questions</option>
@@ -166,6 +182,14 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
     <button id="go">Make quiz</button>
   </div>
   <div id="err" class="err hidden" role="alert"></div>
+  <div id="processing-panel" class="processing-panel hidden" role="status" aria-live="polite">
+    <div class="processing-heading"><span class="spin"></span><span id="processing-status">Gemini is preparing your video...</span></div>
+    <div class="processing-track" role="progressbar" aria-label="Estimated processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
+      <i id="processing-progress"></i>
+    </div>
+    <div class="processing-stats"><span>Elapsed: <strong id="processing-elapsed">0:00</strong></span><span id="processing-remaining">Estimated: 1–3 min</span></div>
+    <p class="processing-note" id="processing-note">This is an estimate, not a live measurement of Gemini's internal progress. Longer videos can take more time.</p>
+  </div>
 </section>
 
 <section id="quiz" class="hidden">
@@ -188,16 +212,16 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 
 <section class="seo-content" aria-labelledby="how-it-works">
   <h2 id="how-it-works">Turn a YouTube video into a quiz with AI</h2>
-  <p>Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video. Paste a video link, choose how many questions you want, and let AI prepare a multiple-choice quiz based on the source material.</p>
+  <p id="seo-intro">Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video. Paste a video link, choose how many questions you want, and let AI prepare a multiple-choice quiz based on the source material.</p>
 
-  <h3>Study actively instead of just watching</h3>
-  <p>Answer each question, read the explanations, and try again when you make a mistake. Questions can include links back to the relevant point in the video, making it easier to revisit the lesson and understand the answer.</p>
+  <h3 id="seo-h3-1">Study actively instead of just watching</h3>
+  <p id="seo-p-1">Answer each question, read the explanations, and try again when you make a mistake. Questions can include links back to the relevant point in the video, making it easier to revisit the lesson and understand the answer.</p>
 
-  <h3>Create quizzes from your study materials</h3>
-  <p>Have notes, a PDF, a text file, or photos of study material? You can upload supported files and use them as the source for a quiz. Video Quiz is designed for students, independent learners, and anyone who wants to turn learning material into active practice.</p>
+  <h3 id="seo-h3-2">Create quizzes from your study materials</h3>
+  <p id="seo-p-2">Have notes, a PDF, a text file, or photos of study material? You can upload supported files and use them as the source for a quiz. Video Quiz is designed for students, independent learners, and anyone who wants to turn learning material into active practice.</p>
 
-  <h3>How to make a quiz from a YouTube video</h3>
-  <p>Copy the YouTube video URL, paste it into the box above, select 5, 8, 12, or 25 questions, and choose <strong>Make quiz</strong>. Work through the questions and review any mistakes before finishing.</p>
+  <h3 id="seo-h3-3">How to make a quiz from a YouTube video</h3>
+  <p id="seo-p-3">Copy the YouTube video URL, paste it into the box above, select 5, 8, 12, or 25 questions, and choose <strong>Make quiz</strong>. Work through the questions and review any mistakes before finishing.</p>
 
   <div class="seo-links" aria-label="Explore Video Quiz guides">
     <a href="/youtube-video-to-quiz/">YouTube video to quiz</a>
@@ -208,23 +232,23 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
   <div class="seo-faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Frequently asked questions</h2>
     <details>
-      <summary>How do I turn a YouTube video into a quiz?</summary>
+      <summary id="faq-s-1">How do I turn a YouTube video into a quiz?</summary>
       <p>Paste the YouTube link into Video Quiz, select the number of questions, and press Make quiz. The AI analyzes the video and creates multiple-choice questions for you to answer.</p>
     </details>
     <details>
-      <summary>Can Video Quiz make questions from long videos?</summary>
+      <summary id="faq-s-2">Can Video Quiz make questions from long videos?</summary>
       <p>Video Quiz supports background processing for YouTube video analysis, which helps it handle lessons that take longer to analyze. Processing time and availability can depend on the video and the AI service.</p>
     </details>
     <details>
-      <summary>Can I create a quiz from a PDF or photos?</summary>
+      <summary id="faq-s-3">Can I create a quiz from a PDF or photos?</summary>
       <p>Yes. Choose Files or photos and upload supported PDF, TXT, JPG, PNG, WEBP, or HEIC study materials within the upload limits shown on the page.</p>
     </details>
     <details>
-      <summary>Does Video Quiz explain wrong answers?</summary>
+      <summary id="faq-s-4">Does Video Quiz explain wrong answers?</summary>
       <p>Yes. When you choose an incorrect option, Video Quiz displays an explanation and lets you try again. Missed questions return in a review round.</p>
     </details>
     <details>
-      <summary>Can I use Video Quiz for studying?</summary>
+      <summary id="faq-s-5">Can I use Video Quiz for studying?</summary>
       <p>Yes. You can use it to practice after watching educational videos, reviewing lectures, or studying from supported documents and images.</p>
     </details>
   </div>
@@ -234,11 +258,84 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
+
+const translations={
+en:{button:"العربية",title:'Watch it. Then <mark>prove</mark> you got it.',description:"Use a YouTube lesson or upload study material. The AI makes a quiz from it.",preparing:"Gemini is preparing your video...",studying:"Gemini is studying the lesson and its key concepts...",finishing:"Gemini is finishing the analysis and building your questions...",still:"Still processing — longer than estimated",youtube:"YouTube link",files:"Files or photos",choose:"Choose files or photos",drag:"or drag them here",speedTitle:"Generation speed",fast:"Fast · quicker generation",balanced:"Balanced · better quality/speed balance",typeTitle:"Question type",mixed:"Mixed question types",multiple:"Choose the correct answer",tf:"True or false",sizeTitle:"Quiz size",make:"Make quiz",note:"This is an estimate, not a live measurement of Gemini's internal progress. Longer videos can take more time.",checking:"Checking the full lesson...",watching:"Watching the video...",reading:"Reading your files...",round:"Round 1",review:"Review round: the ones you missed",next:"Next question",finish:"Finish",correct:"Correct.",wrong:"Not quite.",retry:"Try again.",perfect:"Perfect on the first try. You understood this video.",allRight:"You got every question right in the end.",another:"Quiz another video",seo:"Turn a YouTube video into a quiz with AI"},
+ar:{button:"English",title:'شاهد الفيديو، ثم <mark>اختبر فهمك</mark>.',description:"أضف رابط فيديو من يوتيوب أو ارفع موادك الدراسية لإنشاء اختبار تفاعلي مع شرح الإجابات.",youtube:"رابط يوتيوب",files:"ملفات أو صور",choose:"اختر ملفات أو صورًا",drag:"أو اسحبها إلى هنا",speedTitle:"سرعة إنشاء الاختبار",fast:"سريع · إنشاء أسرع",balanced:"متوازن · توازن أفضل بين السرعة والجودة",typeTitle:"نوع الأسئلة",mixed:"أنواع أسئلة متنوعة",multiple:"اختر الإجابة الصحيحة",tf:"صح أم خطأ",sizeTitle:"عدد الأسئلة",make:"أنشئ الاختبار",note:"هذا تقدير للوقت وليس قياسًا مباشرًا لتقدم Gemini. قد تستغرق الفيديوهات الطويلة وقتًا إضافيًا.",preparing:"يجري تجهيز الفيديو...",studying:"يجري تحليل الدرس واستخراج الأفكار الرئيسية...",finishing:"جارٍ إنهاء التحليل وتجهيز الأسئلة...",still:"ما زال التحليل جاريًا — تجاوز الوقت التقديري",checking:"جارٍ مراجعة محتوى الدرس...",watching:"جارٍ تحليل الفيديو...",reading:"جارٍ قراءة الملفات...",round:"الجولة الأولى",review:"جولة المراجعة: الأسئلة التي أخطأت فيها",next:"السؤال التالي",finish:"إنهاء",correct:"إجابة صحيحة.",wrong:"ليست الإجابة الصحيحة.",retry:"حاول مرة أخرى.",perfect:"ممتاز! أجبت عن كل الأسئلة بشكل صحيح من المحاولة الأولى.",allRight:"أجبت عن جميع الأسئلة بشكل صحيح في النهاية.",another:"اختبر فيديو آخر",seo:"حوّل فيديو يوتيوب إلى اختبار بالذكاء الاصطناعي"}
+};
+let currentLanguage="en";
+function setLanguage(lang){
+ currentLanguage=lang;const t=translations[lang],ar=lang==="ar";
+ document.documentElement.lang=lang;document.documentElement.dir=ar?"rtl":"ltr";
+ $("language-toggle").textContent=t.button;$("hero-title").innerHTML=t.title;$("hero-description").textContent=t.description;
+ $("youtube-tab").textContent=t.youtube;$("upload-tab").textContent=t.files;
+ $("dropzone").querySelector("strong").textContent=t.choose;$("dropzone").querySelector("span").textContent=t.drag;
+ $("url").placeholder=ar?"https://www.youtube.com/watch?v=...":"https://www.youtube.com/watch?v=...";
+ document.querySelectorAll(".upload-help")[0].textContent=ar?"JPG أو PNG أو WEBP أو HEIC أو PDF أو TXT · حتى 5 ملفات · 3 ميجابايت لكل ملف · 15 ميجابايت إجماليًا":"JPG, PNG, WEBP, HEIC, PDF, or TXT · up to 5 files · 3 MB each · 15 MB total · TXT up to 250 KB";
+ document.querySelectorAll(".upload-help")[1].textContent=ar?"السريع يستخدم Gemini Flash Lite. والمتوازن يستخدم Gemini Flash مع إمكانية الرجوع إلى النموذج الأخف عند الحاجة.":"Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.";
+ document.querySelectorAll(".or-divider")[0].textContent=ar?"سرعة إنشاء الاختبار":"Generation speed";
+ $("speed").options[0].textContent=t.fast;$("speed").options[1].textContent=t.balanced;
+ document.querySelectorAll(".or-divider")[1].textContent=ar?"نوع الأسئلة":"Question type";
+ $("question-type").options[0].textContent=t.mixed;$("question-type").options[1].textContent=t.multiple;$("question-type").options[2].textContent=t.tf;
+ document.querySelectorAll(".or-divider")[2].textContent=ar?"عدد الأسئلة":"Quiz size";$("go").textContent=t.make;
+ $("processing-note").textContent=t.note;$("again").textContent=t.another;$("seo-intro").textContent=ar?"يساعدك Video Quiz على اختبار فهمك للدروس والمحاضرات وفيديوهات يوتيوب. أضف رابط الفيديو واختر عدد الأسئلة لإنشاء اختبار من محتواه.":"Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video.";
+ $("processing-remaining").textContent=ar?"الوقت المتبقي تقديريًا: 3:00":"Estimated: about 3:00 left";
+ $("processing-elapsed").parentElement.firstChild.textContent=ar?"الوقت المنقضي: ":"Elapsed: ";
+ $("how-it-works").textContent=ar?"حوّل فيديو يوتيوب إلى اختبار باستخدام الذكاء الاصطناعي":"Turn a YouTube video into a quiz with AI";
+ $("seo-h3-1").textContent=ar?"تعلّم بفاعلية بدلًا من المشاهدة فقط":"Study actively instead of just watching";
+ $("seo-p-1").textContent=ar?"أجب عن كل سؤال، واقرأ التفسيرات، وحاول مرة أخرى عند الخطأ. وقد تتضمن الأسئلة روابط تعيدك إلى موضع الشرح في الفيديو.":"Answer each question, read the explanations, and try again when you make a mistake. Questions can link back to the relevant point in the video.";
+ $("seo-h3-2").textContent=ar?"أنشئ اختبارات من موادك الدراسية":"Create quizzes from your study materials";
+ $("seo-p-2").textContent=ar?"ارفع ملفات PDF أو النصوص أو الصور المدعومة واستخدمها لإنشاء اختبار تفاعلي.":"Upload supported PDF, text, or image files and use them as the source for a quiz.";
+ $("seo-h3-3").textContent=ar?"كيفية إنشاء اختبار من فيديو يوتيوب":"How to make a quiz from a YouTube video";
+ $("seo-p-3").textContent=ar?"الصق رابط يوتيوب، واختر 5 أو 8 أو 12 أو 25 سؤالًا، ثم اضغط على «أنشئ الاختبار».":"Paste the YouTube URL, choose 5, 8, 12, or 25 questions, then press Make quiz.";
+ const faqAr=[["كيف أحوّل فيديو يوتيوب إلى اختبار؟","هل يمكن إنشاء اختبار من فيديو طويل؟","هل يمكن إنشاء اختبار من PDF أو الصور؟","هل يشرح Video Quiz الإجابات الخاطئة؟","هل يمكن استخدام Video Quiz للمذاكرة؟"],["الصق رابط يوتيوب واختر عدد الأسئلة ثم اضغط على «أنشئ الاختبار».","نعم، تساعد المعالجة في الخلفية على تحليل الدروس الطويلة.","نعم، يمكنك رفع ملفات PDF وTXT وJPG وPNG وWEBP وHEIC المدعومة.","نعم، يعرض الاختبار شرحًا للإجابات الخاطئة ويتيح لك المحاولة مرة أخرى.","نعم، استخدمه للتدريب بعد مشاهدة الدروس والمحاضرات ومراجعة المواد الدراسية."]];
+ const faqEn=[["How do I turn a YouTube video into a quiz?","Can Video Quiz make questions from long videos?","Can I create a quiz from a PDF or photos?","Does Video Quiz explain wrong answers?","Can I use Video Quiz for studying?"],["Paste the YouTube link, choose the number of questions, and press Make quiz.","Yes. Background processing helps analyze longer YouTube lessons.","Yes. Upload supported PDF, TXT, JPG, PNG, WEBP, or HEIC files.","Yes. Incorrect answers include explanations and let you try again.","Yes. Use it to practice after lessons, lectures, or study materials."]];
+ for(let i=0;i<5;i++){document.getElementById("faq-s-"+(i+1)).textContent=(ar?faqAr[0]:faqEn[0])[i];document.getElementById("faq-s-"+(i+1)).nextElementSibling.textContent=(ar?faqAr[1]:faqEn[1])[i];}
+ document.body.classList.toggle("arabic-ui",ar);
+}
+$("language-toggle").addEventListener("click",()=>setLanguage(currentLanguage==="en"?"ar":"en"));
 let blobUploadPromise;
 let quiz, videoUrl, queue, idx, missed, firstTry, total, roundNo, current, order;
 let sourceMode = "youtube";
+let processingTimer = null;
+let processingStartedAt = 0;
+const ESTIMATED_PROCESSING_MS = 180000;
+
+function updateProcessingTracker() {
+  const elapsed = Math.max(0, Date.now() - processingStartedAt);
+  const seconds = Math.floor(elapsed / 1000);
+  const remaining = Math.max(0, Math.ceil((ESTIMATED_PROCESSING_MS - elapsed) / 1000));
+  const progress = Math.min(92, Math.max(4, (elapsed / ESTIMATED_PROCESSING_MS) * 92));
+  $("processing-elapsed").textContent = fmt(seconds);
+  $("processing-elapsed").parentElement.firstChild.textContent = currentLanguage === "ar" ? "الوقت المنقضي: " : "Elapsed: ";
+  $("processing-progress").style.width = progress + "%";
+  $("processing-panel").querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(Math.round(progress)));
+  $("processing-remaining").textContent = elapsed < ESTIMATED_PROCESSING_MS
+    ? (currentLanguage === "ar" ? "الوقت المتبقي تقديريًا: " : "Estimated: about ") + fmt(remaining) + (currentLanguage === "ar" ? "" : " left")
+    : translations[currentLanguage].still;
+  $("processing-status").textContent = elapsed < 15000
+    ? translations[currentLanguage].preparing
+    : elapsed < 90000
+      ? translations[currentLanguage].studying
+      : translations[currentLanguage].finishing;
+}
+
+function startProcessingTracker() {
+  stopProcessingTracker();
+  processingStartedAt = Date.now();
+  $("processing-panel").classList.remove("hidden");
+  updateProcessingTracker();
+  processingTimer = setInterval(updateProcessingTracker, 1000);
+}
+
+function stopProcessingTracker() {
+  if (processingTimer) clearInterval(processingTimer);
+  processingTimer = null;
+  $("processing-panel").classList.add("hidden");
+}
 let selectedFiles = [];
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;\nconst MAX_SINGLE_FILE_BYTES = 3 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_SINGLE_FILE_BYTES = 3 * 1024 * 1024;
 const FILE_TYPES = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
@@ -288,13 +385,16 @@ function setFiles(fileList) {
   }
 
   if (files.length > 5) {
-    error.textContent = "You can upload up to 5 files total. Remove a file before adding another.";
+    error.textContent = currentLanguage==="ar"?"يمكنك رفع 5 ملفات كحد أقصى. احذف ملفًا قبل إضافة آخر.":"You can upload up to 5 files total. Remove a file before adding another.";
     error.classList.remove("hidden");
-  } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {\n    error.textContent = "Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";\n    error.classList.remove("hidden");\n  } else if (files.some((file) => !mimeFor(file))) {
-    error.textContent = "Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
+  } else if (files.some((file) => file.size > MAX_SINGLE_FILE_BYTES)) {
+    error.textContent = currentLanguage==="ar"?"يجب ألا يتجاوز حجم الملف الواحد 3 ميجابايت. الحد الأقصى 5 ملفات و15 ميجابايت إجمالًا.":"Each file must be 3 MB or smaller. You can upload up to 5 files, 15 MB total.";
+    error.classList.remove("hidden");
+  } else if (files.some((file) => !mimeFor(file))) {
+    error.textContent = currentLanguage==="ar"?"استخدم ملفات JPG أو PNG أو WEBP أو HEIC أو PDF أو TXT.":"Use JPG, PNG, WEBP, HEIC, PDF, or TXT files.";
     error.classList.remove("hidden");
   } else if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
-    error.textContent = "These files are over the 15 MB total limit. Choose smaller files.";
+    error.textContent = currentLanguage==="ar"?"يتجاوز حجم الملفات الإجمالي 15 ميجابايت. اختر ملفات أصغر.":"These files are over the 15 MB total limit. Choose smaller files.";
     error.classList.remove("hidden");
   } else {
     selectedFiles = files;
@@ -317,7 +417,7 @@ function renderFiles() {
     const clear = document.createElement("button");
     clear.type = "button";
     clear.className = "ghost file-clear";
-    clear.textContent = "Clear files";
+    clear.textContent = currentLanguage==="ar"?"مسح الملفات":"Clear files";
     clear.onclick = () => { selectedFiles = []; $("files").value = ""; renderFiles(); };
     list.appendChild(clear);
   }
@@ -363,19 +463,18 @@ $("go").onclick = async () => {
   $("err").classList.add("hidden");
   $("upload-error").classList.add("hidden");
   if (sourceMode === "youtube" && !url) {
-    $("err").textContent = "Paste a YouTube link first.";
+    $("err").textContent = currentLanguage==="ar"?"أضف رابط يوتيوب أولًا.":"Paste a YouTube link first.";
     $("err").classList.remove("hidden");
     return;
   }
   if (sourceMode === "upload" && !selectedFiles.length) {
-    $("upload-error").textContent = "Choose at least one file or photo first.";
+    $("upload-error").textContent = currentLanguage==="ar"?"اختر ملفًا أو صورة واحدة على الأقل أولًا.":"Choose at least one file or photo first.";
     $("upload-error").classList.remove("hidden");
     return;
   }
   $("go").disabled = true;
-  $("go").innerHTML = sourceMode === "youtube"
-    ? '<span class="spin"></span>Watching the video...'
-    : '<span class="spin"></span>Reading your files...';
+  if (sourceMode === "youtube") startProcessingTracker();
+  $("go").innerHTML = '<span class="spin"></span>' + (currentLanguage==="ar"?(sourceMode==="youtube"?"جارٍ تحليل الفيديو...":"جارٍ قراءة الملفات..."):(sourceMode==="youtube"?"Watching the video...":"Reading your files..."));
   const uploadedFiles = [];
   try {
     if (sourceMode === "upload") {
@@ -385,7 +484,8 @@ $("go").onclick = async () => {
     }
     const files = uploadedFiles;
     const questionType = $("question-type").value;
-    const body = JSON.stringify({ url, files, count: $("count").value, questionType });
+    const speed = $("speed").value;
+    const body = JSON.stringify({ url, files, count: $("count").value, questionType, speed });
     const r = await fetch("/api/quiz", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -407,9 +507,7 @@ $("go").onclick = async () => {
       while (Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 4000));
         pollNumber++;
-        $("go").innerHTML = pollNumber % 3 === 0
-          ? '<span class="spin"></span>Checking the full lesson...'
-          : '<span class="spin"></span>Gemini is studying the video...';
+        $("go").innerHTML = '<span class="spin"></span>' + (currentLanguage==="ar"?(pollNumber%3===0?"جارٍ مراجعة الدرس بالكامل...":"يجري تحليل الفيديو..."):(pollNumber%3===0?"Checking the full lesson...":"Gemini is studying the video..."));
         const statusResponse = await fetch(`/api/quiz?id=${encodeURIComponent(interactionId)}&count=${encodeURIComponent(count)}&questionType=${encodeURIComponent(questionType)}`, {
           method: "GET",
           cache: "no-store",
@@ -429,8 +527,10 @@ $("go").onclick = async () => {
       if (!Array.isArray(data.questions)) throw new Error("Gemini finished but did not return a quiz. Please try again.");
     }
 
+    stopProcessingTracker();
     quiz = data; videoUrl = url || null; start();
   } catch (e) {
+    stopProcessingTracker();
     if (uploadedFiles.length) {
       fetch("/api/cleanup", {
         method: "POST",
@@ -441,8 +541,9 @@ $("go").onclick = async () => {
     $("err").textContent = e.message;
     $("err").classList.remove("hidden");
   } finally {
+    stopProcessingTracker();
     $("go").disabled = false;
-    $("go").textContent = "Make quiz";
+    $("go").textContent = translations[currentLanguage].make;
   }
 };
 
@@ -454,7 +555,7 @@ function start() {
 
 function runRound(list, isReview) {
   queue = list; idx = 0; missed = [];
-  $("round").textContent = isReview ? "Review round: the ones you missed" : "Round 1";
+  $("round").textContent = isReview ? translations[currentLanguage].review : translations[currentLanguage].round;
   show("quiz");
   ask();
 }
@@ -464,7 +565,7 @@ function ask() {
   order = shuffle(current.options.map((_, i) => i));   // supports 2-option and 4-option question styles
   current.slipped = false;
   $("q").textContent = current.question;
-  $("count-label").textContent = `Question ${idx + 1} of ${queue.length}`;
+  $("count-label").textContent = currentLanguage==="ar"?"السؤال "+(idx+1)+" من "+queue.length:"Question "+(idx+1)+" of "+queue.length;
   $("prog").style.width = (idx / queue.length) * 100 + "%";
   $("note").classList.add("hidden");
   $("next").classList.add("hidden");
@@ -485,7 +586,7 @@ function link(q) {
   anchor.href = target.toString();
   anchor.target = "_blank";
   anchor.rel = "noopener";
-  anchor.textContent = `Rewatch at ${fmt(q.seconds || 0)}`;
+  anchor.textContent = (currentLanguage==="ar"?"أعد المشاهدة عند ":"Rewatch at ")+fmt(q.seconds || 0);
   return anchor;
 }
 
@@ -498,10 +599,10 @@ function pick(btn, orig) {
     if (current.slipped && !missed.includes(current)) missed.push(current);
     note.className = "note ok";
     note.replaceChildren();
-    const label = document.createElement("b"); label.textContent = "Correct.";
+    const label = document.createElement("b"); label.textContent = translations[currentLanguage].correct;
     note.append(label, document.createTextNode(` ${current.explanations[orig] || ""} `));
     const rewatch = link(current); if (rewatch) note.appendChild(rewatch);
-    $("next").textContent = idx + 1 < queue.length ? "Next question" : "Finish";
+    $("next").textContent = idx + 1 < queue.length ? translations[currentLanguage].next : translations[currentLanguage].finish;
     $("next").classList.remove("hidden");
     $("next").focus();
   } else {
@@ -509,9 +610,9 @@ function pick(btn, orig) {
     btn.classList.add("wrong"); btn.disabled = true;
     note.className = "note";
     note.replaceChildren();
-    const label = document.createElement("b"); label.textContent = "Not quite.";
+    const label = document.createElement("b"); label.textContent = translations[currentLanguage].wrong;
     note.append(label, document.createTextNode(` ${current.explanations[orig] || ""} `));
-    const retry = document.createElement("span"); retry.textContent = "Try again.";
+    const retry = document.createElement("span"); retry.textContent = translations[currentLanguage].retry;
     note.appendChild(retry);
     const rewatch = link(current); if (rewatch) { note.appendChild(document.createElement("br")); note.appendChild(rewatch); }
   }
@@ -534,9 +635,9 @@ function finish() {
   show("done");
   $("score").textContent = `${firstTry}/${total}`;
   $("verdict").textContent = firstTry === total
-    ? "Perfect on the first try. You understood this video."
-    : "You got every question right in the end, including the ones you missed. That is how it sticks.";
-  const title = document.createElement("b"); title.textContent = quiz.title || "Study material";
+    ? translations[currentLanguage].perfect
+    : translations[currentLanguage].allRight;
+  const title = document.createElement("b"); title.textContent = quiz.title || (currentLanguage==="ar"?"المادة الدراسية":"Study material");
   $("sum").replaceChildren(title, document.createElement("br"), document.createTextNode(quiz.summary || ""));
 }
 

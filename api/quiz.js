@@ -62,9 +62,8 @@ async function requestQuiz({ apiKey, model, parts }) {
 
 function questionStyleInstruction(questionType) {
   const styles = {
-    mixed: "Mix standard multiple choice, complete-the-verse or complete-the-sentence, and true/false questions. Never ask what verse or line comes next, and never ask the learner to arrange or order verses, lines, events, or steps. Do not force Quran-specific questions on non-Quran material.",
+    mixed: "Mix standard multiple-choice and true/false questions. Never ask what verse or line comes next, and never ask the learner to arrange or order verses, lines, events, or steps. Do not force Quran-specific questions on non-Quran material.",
     multiple_choice: "Use standard questions asking the learner to choose the correct answer.",
-    complete_verse: "Use completion questions. For Quran material, quote the beginning of an actual verse or a phrase from it and ask the learner to complete the missing ending from the source. Do not alter Quran wording or invent missing text. For non-Quran material, ask the learner to complete an exact sentence or key phrase from the source.",
     true_false: "Create clear true/false statements based strictly on the source. Provide exactly two options: True and False (or their equivalents in the source language), with explanations for both."
   };
   return styles[questionType] || styles.mixed;
@@ -77,12 +76,12 @@ function quizPrompt(count, questionType) {
   return `Study the ENTIRE YouTube lesson, not only its opening. Create exactly ${count} useful questions that test its real concepts. ${questionStyleInstruction(questionType)} Do not create “what comes next” questions or ask learners to arrange/order verses, lines, events, or steps. Distribute questions across the beginning, middle, and ending of the video wherever content allows. Do not invent details. Use the same language as the source for every question, option, explanation, title, and summary. For every question, provide either two options for true/false or four distinct options for all other styles, an answerIndex that points to the correct option, and an explanations array with one short explanation for each option. Give the approximate timestamp in seconds where each concept is explained. Return only valid JSON with this shape: {"title":"...","summary":"...","questions":[{"question":"...","options":${optionShape},"answerIndex":0,"explanations":${explanationShape},"seconds":0}]}.`;
 }
 
-async function startYoutubeInteraction(apiKey, url, count, questionType) {
+async function startYoutubeInteraction(apiKey, url, count, questionType, speed) {
   const response = await fetch(INTERACTIONS_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
-      model: "gemini-3.8-flash",
+      model: speed === "fast" ? "gemini-3.5-flash-lite" : "gemini-3.8-flash",
       background: true,
       input: [
         { type: "video", uri: url, processing: { type: "static" } },
@@ -156,11 +155,12 @@ export default async function handler(req, res) {
     return send(res, 405, { error: "Use POST to start a quiz or GET to check its status." });
   }
 
-  const { url: submittedUrl, files: submittedFiles, count: requestedCount, questionType: requestedQuestionType } = req.body || {};
+  const { url: submittedUrl, files: submittedFiles, count: requestedCount, questionType: requestedQuestionType, speed: requestedSpeed } = req.body || {};
   const url = typeof submittedUrl === "string" ? submittedUrl.trim() : "";
   const files = Array.isArray(submittedFiles) ? submittedFiles : [];
   const count = Number(requestedCount);
-  const questionType = ["mixed", "multiple_choice", "complete_verse", "true_false"].includes(requestedQuestionType) ? requestedQuestionType : "mixed";
+  const questionType = ["mixed", "multiple_choice", "true_false"].includes(requestedQuestionType) ? requestedQuestionType : "mixed";
+  const speed = requestedSpeed === "fast" ? "fast" : "balanced";
   if (url && files.length) return send(res, 400, { error: "Choose a YouTube link or uploaded files, not both." });
   if (url && !isYoutubeUrl(url)) return send(res, 400, { error: "Enter a valid YouTube video link." });
   if (!url && !files.length) return send(res, 400, { error: "Add a YouTube link or upload a file or photo." });
@@ -169,7 +169,7 @@ export default async function handler(req, res) {
 
   if (url) {
     try {
-      const interactionId = await startYoutubeInteraction(apiKey, url, count, questionType);
+      const interactionId = await startYoutubeInteraction(apiKey, url, count, questionType, speed);
       return send(res, 202, { status: "in_progress", interactionId });
     } catch (error) {
       return send(res, error.status || 502, { error: error.message || "Couldn't start video analysis." });
@@ -215,7 +215,8 @@ export default async function handler(req, res) {
     let payload;
     let lastOverload;
     let generated = false;
-    for (const [modelIndex, model] of MODELS.entries()) {
+    const models = speed === "fast" ? ["gemini-3.5-flash-lite"] : ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    for (const [modelIndex, model] of models.entries()) {
       const attempts = modelIndex === 0 ? 2 : 1;
       for (let attempt = 0; attempt < attempts; attempt++) {
         const result = await requestQuiz({ apiKey, model, parts });
