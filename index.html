@@ -273,15 +273,15 @@ function setLanguage(lang){
  $("url").placeholder=ar?"https://www.youtube.com/watch?v=...":"https://www.youtube.com/watch?v=...";
  document.querySelectorAll(".upload-help")[0].textContent=ar?"JPG أو PNG أو WEBP أو HEIC أو PDF أو TXT · حتى 5 ملفات · 3 ميجابايت لكل ملف · 15 ميجابايت إجماليًا":"JPG, PNG, WEBP, HEIC, PDF, or TXT · up to 5 files · 3 MB each · 15 MB total · TXT up to 250 KB";
  document.querySelectorAll(".upload-help")[1].textContent=ar?"السريع يستخدم Gemini Flash Lite. والمتوازن يستخدم Gemini Flash مع إمكانية الرجوع إلى النموذج الأخف عند الحاجة.":"Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.";
- document.querySelectorAll(".or-divider")[0].textContent=t.speedTitle;
+ document.querySelectorAll(".or-divider")[0].textContent=ar?"سرعة إنشاء الاختبار":"Generation speed";
  $("speed").options[0].textContent=t.fast;$("speed").options[1].textContent=t.balanced;
- document.querySelectorAll(".or-divider")[1].textContent=t.typeTitle;
+ document.querySelectorAll(".or-divider")[1].textContent=ar?"نوع الأسئلة":"Question type";
  $("question-type").options[0].textContent=t.mixed;$("question-type").options[1].textContent=t.multiple;$("question-type").options[2].textContent=t.tf;
- document.querySelectorAll(".or-divider")[2].textContent=t.sizeTitle;$("go").textContent=t.make;
- $("processing-note").textContent=t.note;$("again").textContent=t.another;
+ document.querySelectorAll(".or-divider")[2].textContent=ar?"عدد الأسئلة":"Quiz size";$("go").textContent=t.make;
+ $("processing-note").textContent=t.note;$("again").textContent=t.another;$("seo-intro").textContent=ar?"يساعدك Video Quiz على اختبار فهمك للدروس والمحاضرات وفيديوهات يوتيوب. أضف رابط الفيديو واختر عدد الأسئلة لإنشاء اختبار من محتواه.":"Video Quiz helps you check what you understood from a lesson, tutorial, lecture, or other YouTube video.";
  $("processing-remaining").textContent=ar?"الوقت المتبقي تقديريًا: 3:00":"Estimated: about 3:00 left";
  $("processing-elapsed").parentElement.firstChild.textContent=ar?"الوقت المنقضي: ":"Elapsed: ";
- $("how-it-works").textContent=t.seo;document.body.classList.toggle("arabic-ui",ar);
+ $("how-it-works").textContent=ar?"حوّل فيديو يوتيوب إلى اختبار باستخدام الذكاء الاصطناعي":"Turn a YouTube video into a quiz with AI";document.body.classList.toggle("arabic-ui",ar);
 }
 $("language-toggle").addEventListener("click",()=>setLanguage(currentLanguage==="en"?"ar":"en"));
 let blobUploadPromise;
