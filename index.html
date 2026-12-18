@@ -153,6 +153,14 @@ h2{font-size:1.5rem;line-height:1.25;margin:0 0 22px;font-weight:700}
     <div id="file-list" class="file-list" aria-live="polite"></div>
     <p id="upload-error" class="upload-error hidden" role="alert"></p>
   </div>
+  <div class="or-divider"><span>Generation speed</span></div>
+  <div class="row">
+    <select id="speed" aria-label="Generation speed">
+      <option value="fast">Fast · quicker generation</option>
+      <option value="balanced" selected>Balanced · better quality/speed balance</option>
+    </select>
+  </div>
+  <p class="upload-help">Fast uses Gemini Flash Lite. Balanced uses Gemini Flash, with a lighter-model fallback if needed.</p>
   <div class="or-divider"><span>Question type</span></div>
   <div class="row">
     <select id="question-type" aria-label="Question type">
@@ -436,7 +444,8 @@ $("go").onclick = async () => {
     }
     const files = uploadedFiles;
     const questionType = $("question-type").value;
-    const body = JSON.stringify({ url, files, count: $("count").value, questionType });
+    const speed = $("speed").value;
+    const body = JSON.stringify({ url, files, count: $("count").value, questionType, speed });
     const r = await fetch("/api/quiz", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
